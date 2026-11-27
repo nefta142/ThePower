@@ -1,0 +1,205 @@
+.avatar-upload-section {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+
+    background-color: var(--color-surface);
+    border-radius: 1rem;
+}
+
+.avatar-upload-section h2 {
+    margin: 0 0 1.25rem;
+    color: var(--color-text-primary);
+    font-size: 1.125rem;
+}
+
+.avatar-upload-content {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.avatar-upload-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 6rem;
+    height: 6rem;
+    overflow: hidden;
+
+    background-color: var(--color-background);
+    border: 0.125rem solid var(--color-primary);
+    border-radius: 50%;
+}
+
+.avatar-upload-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-upload-preview > svg {
+    width: 3rem;
+    height: 3rem;
+    color: var(--color-primary);
+}
+
+.avatar-upload-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.avatar-upload-description {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+}
+
+.avatar-upload-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+
+    border-radius: 0.75rem;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.avatar-upload-select svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.avatar-upload-input {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.avatar-upload-input:focus-visible + .avatar-upload-select {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+}
+
+.avatar-upload-file {
+    max-width: 100%;
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.avatar-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.avatar-upload-cancel,
+.avatar-upload-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+
+    border: none;
+    border-radius: 0.75rem;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.avatar-upload-cancel {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+}
+
+.avatar-upload-save {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.avatar-upload-actions svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.avatar-upload-error,
+.avatar-upload-success {
+    margin: 1rem 0 0;
+    padding: 0.875rem;
+
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+}
+
+.avatar-upload-error {
+    background-color: var(--color-error-background);
+    color: var(--color-error-text);
+}
+
+.avatar-upload-success {
+    background-color: var(--color-success-background);
+    color: var(--color-success-text);
+}
+
+.avatar-upload-section button:focus-visible,
+.avatar-upload-select:focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+}
+
+.avatar-upload-section button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 25rem) {
+    .avatar-upload-section {
+        padding: 1rem;
+    }
+
+    .avatar-upload-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .avatar-upload-controls {
+        align-items: center;
+    }
+
+    .avatar-upload-actions {
+        flex-direction: column;
+    }
+
+    .avatar-upload-actions button {
+        width: 100%;
+    }
+}

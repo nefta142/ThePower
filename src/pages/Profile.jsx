@@ -8,7 +8,8 @@ import { updateProfile } from "../services/profileService";
 import SongUploadForm from "../components/SongUploadForm";
 import MySongs from "../components/MySongs";
 import ChangePasswordForm from "../components/ChangePasswordForm";
-import DeleteAcountForm from "../components/DeleteAccountForm"
+import DeleteAcountForm from "../components/DeleteAccountForm";
+import AvatarUpload from "../components/AvatarUpload"
 
 import "./Profile.css";
 
@@ -128,12 +129,46 @@ function Profile() {
         }
     };
 
+    const handleAvatarUpdated = (newAvatar) => {
+        setCurrentUser((previous) => ({
+            ...previous,
+            avatar: newAvatar
+        }));
+    };
+
+    const API_URL = import.meta.env.VITE_API_URL;
+
+    function getAvatarUrl(avatar) {
+        if (!avatar) return "";
+
+        if (
+            avatar.startsWith("http://") ||
+            avatar.startsWith("https://")
+        ) {
+            return avatar;
+        }
+
+        return `${API_URL}/${avatar.replace(/^\/+/, "")}`;
+    }
+
     return (
         <main className="profile">
             <header className="profile-header">
+
                 <div className="profile-avatar">
-                    <UserRound aria-hidden="true" />
+                    {currentUser.avatar ? (
+                        <img
+                            src={getAvatarUrl(currentUser.avatar)}
+                            alt={`Avatar de ${currentUser.nombreUsuario}`}
+                            onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                            }}
+                        />
+                    ) : (
+                        <UserRound aria-hidden="true" />
+                    )}
                 </div>
+
 
                 <div className="profile-heading">
                     <h1>Mi perfil</h1>
@@ -285,6 +320,12 @@ function Profile() {
                 </form>
             </section>
 
+            <AvatarUpload
+                avatar={currentUser.avatar}
+                userName={currentUser.nombreUsuario}
+                onAvatarUpdated={handleAvatarUpdated}
+            />
+
             <SongUploadForm
                 onUploadSuccess={() => {
                     setSongsRefresh((previous) => previous + 1);
@@ -305,7 +346,7 @@ function Profile() {
                 </h2>
 
                 <ChangePasswordForm />
-                <DeleteAcountForm/>
+                <DeleteAcountForm />
 
                 <button
                     type="button"
