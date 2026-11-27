@@ -174,3 +174,74 @@ export async function deleteAccount(password) {
         throw error;
     }
 }
+
+export async function updateAvatar(image) {
+    if (!(image instanceof File)) {
+        throw new Error("Selecciona una imagen válida.");
+    }
+
+    if (!image.type.startsWith("image/")) {
+        throw new Error("El archivo seleccionado debe ser una imagen.");
+    }
+
+    try {
+        const csrf = await getCsrf();
+
+        const formData = new FormData();
+        formData.append("imagen", image);
+
+        const response = await fetch(
+            `${API_URL}/api/usuarios/me/avatar`,
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    [csrf.headerName]: csrf.token
+                },
+                body: formData
+            }
+        );
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+
+            let errorMessage = "No se pudo actualizar el avatar.";
+
+            if (response.status === 401) {
+                errorMessage = "Debes iniciar sesión nuevamente.";
+            } else if (typeof errorData?.message === "string") {
+                errorMessage = errorData.message;
+            } else if (typeof errorData?.mensaje === "string") {
+                errorMessage = errorData.mensaje;
+            } else if (typeof errorData?.detail === "string") {
+                errorMessage = errorData.detail;
+            } else if (response.status === 413) {
+                errorMessage = "La imagen supera el tamaño permitido.";
+            } else if (response.status === 403) {
+                errorMessage = "No tienes permisos para modificar el avatar.";
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        const data = await response.json();
+
+        if (!data.avatar) {
+            throw new Error(
+                "El servidor no ha devuelto la ruta del avatar."
+            );
+        }
+
+        return data.avatar;
+
+    } catch (error) {
+        if (error instanceof TypeError) {
+            throw new Error(
+                "No se puede conectar con el servidor Java.",
+                { cause: error }
+            );
+        }
+
+        throw error;
+    }
+}
