@@ -64,18 +64,18 @@
 }
 
 .song-card-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  background-color: var(--color-background);
-  border: 0.0625rem solid var(--color-primary);
+    background-color: var(--color-background);
+    border: 0.0625rem solid var(--color-primary);
 }
 
 .song-card-placeholder svg {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--color-primary);
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--color-primary);
 }
 
 .song-card-cover-container {
@@ -127,6 +127,19 @@
 .song-card-play:focus-visible {
     outline: 0.125rem solid var(--color-accent);
     outline-offset: 0.125rem;
+}
+
+.song-card-favorite {
+    cursor: pointer;
+}
+
+.song-card-favorite-active {
+    color: var(--color-primary);
+}
+
+.song-card-favorite:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 @media (prefers-reduced-motion: reduce) {

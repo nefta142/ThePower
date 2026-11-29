@@ -10,6 +10,11 @@ import GenreFilter from "../components/GenreFilter";
 
 import { getSongs } from "../services/songService";
 import { getGenres } from "../services/genreService";
+import {
+    getFavorites,
+    addFavorite,
+    removeFavorite
+} from "../services/favoriteService";
 
 import "./Home.css";
 
@@ -35,6 +40,11 @@ function Home() {
     const [searchText, setSearchText] = useState("");
     const [selectedGenre, setSelectedGenre] = useState("");
     const [filterMessage, setFilterMessage] = useState("");
+
+    const [favoriteIds, setFavoriteIds] = useState([]);
+    const [favoritesLoading, setFavoritesLoading] = useState([]);
+    const [favoritesAuthenticated, setFavoritesAuthenticated] = useState(false);
+    const [favoriteError, setFavoriteError] = useState("");
 
     const closeMessage = () => {
         setMessage("");
@@ -156,6 +166,83 @@ function Home() {
         setFilterMessage("Todos los filtros se han eliminado.");
     };
 
+    useEffect(() => {
+        let active = true;
+        const loadFavorites = async () => {
+            try {
+                const favorites = await getFavorites();
+                if (active) {
+                    setFavoriteIds(
+                        favorites.map((song) => song.idCancion)
+                    );
+                    setFavoritesAuthenticated(true);
+                    setFavoriteError("");
+                }
+            } catch (error) {
+                if (!active) return;
+                setFavoriteIds([]);
+                setFavoritesAuthenticated(false);
+                const isAuthenticationError =
+                    error.message.includes("Debes iniciar sesión") ||
+                    error.message.includes(
+                        "No tienes permisos para realizar esta operación."
+                    );
+                if (isAuthenticationError) {
+                    setFavoriteError("");
+                } else {
+                    setFavoriteError(
+                        error.message ||
+                        "No se pudieron cargar los favoritos."
+                    );
+                }
+            }
+        };
+        loadFavorites();
+        return () => {
+            active = false;
+        };
+    }, []);
+
+
+    const handleToggleFavorite = async (songId) => {
+        if (!favoritesAuthenticated) {
+            navigate("/login");
+            return;
+        }
+        if (favoritesLoading.includes(songId)) {
+            return;
+        }
+        const isFavorite = favoriteIds.includes(songId);
+        setFavoriteError("");
+        setFavoritesLoading((previous) => [
+            ...previous,
+            songId
+        ]);
+        try {
+            if (isFavorite) {
+                await removeFavorite(songId);
+                setFavoriteIds((previous) =>
+                    previous.filter((id) => id !== songId)
+                );
+            } else {
+                await addFavorite(songId);
+                setFavoriteIds((previous) => [
+                    ...previous,
+                    songId
+                ]);
+            }
+        } catch (error) {
+            setFavoriteError(
+                error.message ||
+                "No se pudo actualizar la canción favorita."
+            );
+        } finally {
+            setFavoritesLoading((previous) =>
+                previous.filter((id) => id !== songId)
+            );
+        }
+    };
+
     return (
         <main className="home">
             <Header />
@@ -269,6 +356,12 @@ function Home() {
                 {filterMessage}
             </div>
 
+            {favoriteError && (
+                <p className="search-filter-error" role="alert">
+                    {favoriteError}
+                </p>
+            )}
+
             <section
                 className="home-section"
                 aria-labelledby="recommended-title"
@@ -333,6 +426,12 @@ function Home() {
                                         image={song.imagen}
                                         audio={song.audio}
                                         songs={songs}
+                                        showFavorite={true}
+                                        isFavorite={favoriteIds.includes(song.idCancion)}
+                                        favoriteLoading={favoritesLoading.includes(
+                                            song.idCancion
+                                        )}
+                                        onToggleFavorite={handleToggleFavorite}
                                     />
                                 ))}
                             </div>

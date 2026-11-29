@@ -29,7 +29,11 @@ function SongCard({
     image,
     audio,
     songs = [],
-    showPlayer = true
+    showPlayer = true,
+    showFavorite = false,
+    isFavorite = false,
+    favoriteLoading = false,
+    onToggleFavorite
 }) {
     const [imageError, setImageError] = useState(false);
 
@@ -124,15 +128,31 @@ function SongCard({
                     <p>{genre}</p>
                 </div>
 
-                <button
-                    type="button"
-                    className="song-card-favorite"
-                    aria-label={`Añadir ${title} a favoritos`}
-                    title="Favoritos disponibles próximamente"
-                    disabled
-                >
-                    <Heart aria-hidden="true" />
-                </button>
+                {showFavorite && (
+                    <button
+                        type="button"
+                        className={`song-card-favorite ${isFavorite ? "song-card-favorite-active" : ""
+                            }`}
+                        onClick={() => onToggleFavorite?.(id)}
+                        disabled={favoriteLoading}
+                        aria-pressed={isFavorite}
+                        aria-label={
+                            isFavorite
+                                ? `Quitar ${title} de favoritos`
+                                : `Añadir ${title} a favoritos`
+                        }
+                        title={
+                            isFavorite
+                                ? "Quitar de favoritos"
+                                : "Añadir a favoritos"
+                        }
+                    >
+                        <Heart
+                            aria-hidden="true"
+                            fill={isFavorite ? "currentColor" : "none"}
+                        />
+                    </button>
+                )}
             </div>
         </article>
     );
