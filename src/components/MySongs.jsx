@@ -1,9 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { Music2, RefreshCw, Pencil, Trash2, X } from "lucide-react";
+import { Users } from "lucide-react";
 
 import SongCard from "./SongCard";
 import SongEditForm from "./SongEditForm";
+import SongCollaborators from "./SongCollaborators";
 
 import {
     getArtistSongs,
@@ -21,9 +22,14 @@ function MySongs({ userId, refreshKey = 0 }) {
     const [retry, setRetry] = useState(0);
     const [editingSongId, setEditingSongId] = useState(null);
     const [deletingSongId, setDeletingSongId] = useState(null);
+    const [collaboratingSongId, setCollaboratingSongId] = useState(null);
 
     const editingSong = songs.find(
         (song) => song.idCancion === editingSongId
+    );
+
+    const collaboratingSong = songs.find(
+        (song) => song.idCancion === collaboratingSongId
     );
 
     useEffect(() => {
@@ -72,6 +78,7 @@ function MySongs({ userId, refreshKey = 0 }) {
         setDeletingSongId(null);
         setError("");
         setSuccess("");
+        setCollaboratingSongId(null);
     };
 
     const handleSave = (updatedSong) => {
@@ -94,6 +101,7 @@ function MySongs({ userId, refreshKey = 0 }) {
         setEditingSongId(null);
         setError("");
         setSuccess("");
+        setCollaboratingSongId(null);
     };
 
     const handleConfirmDelete = async (songId) => {
@@ -117,6 +125,17 @@ function MySongs({ userId, refreshKey = 0 }) {
                 err.message || "No se pudo eliminar la canción."
             );
         }
+    };
+
+    const handleCollaborators = (songId) => {
+        setCollaboratingSongId((previous) =>
+            previous === songId ? null : songId
+        );
+
+        setEditingSongId(null);
+        setDeletingSongId(null);
+        setError("");
+        setSuccess("");
     };
 
     return (
@@ -220,9 +239,17 @@ function MySongs({ userId, refreshKey = 0 }) {
                                     <Trash2 aria-hidden="true" />
                                     Eliminar
                                 </button>
+
+                                <button
+                                    type="button"
+                                    className="my-songs-collaborators"
+                                    onClick={() => handleCollaborators(song.idCancion)}
+                                    aria-expanded={collaboratingSongId === song.idCancion}
+                                >
+                                    <Users aria-hidden="true" />
+                                    Colaboradores
+                                </button>
                             </div>
-
-
 
                             {deletingSongId === song.idCancion && (
                                 <div
@@ -276,6 +303,21 @@ function MySongs({ userId, refreshKey = 0 }) {
                         song={editingSong}
                         onSave={handleSave}
                         onCancel={() => setEditingSongId(null)}
+                    />
+                </div>
+            )}
+
+            {!loading && !error && collaboratingSong && (
+                <div className="my-songs-collaborators-container">
+                    <SongCollaborators
+                        key={collaboratingSong.idCancion}
+                        songId={collaboratingSong.idCancion}
+                        songTitle={collaboratingSong.titulo}
+                        currentUserId={userId}
+                        onClose={() => {
+                            setCollaboratingSongId(null);
+                            setRetry((previous) => previous + 1);
+                        }}
                     />
                 </div>
             )}

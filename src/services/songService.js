@@ -310,3 +310,39 @@ export async function deleteSong(songId) {
     }
 }
 
+export async function getMostPlayedSongs() {
+    try {
+        const response = await fetch(
+            `${API_URL}/api/canciones/mas-escuchadas`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "No se pudieron cargar las canciones más escuchadas."
+            );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error(
+                "La respuesta de canciones más escuchadas no es válida."
+            );
+        }
+
+        return data;
+    } catch (error) {
+        if (error instanceof TypeError) {
+            throw new Error(
+                "No se puede conectar con el servidor Java.",
+                { cause: error }
+            );
+        }
+
+        throw error;
+    }
+}

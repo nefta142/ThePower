@@ -8,8 +8,13 @@ import FeedBack from "../components/FeedBack";
 import SearchBar from "../components/SearchBar";
 import GenreFilter from "../components/GenreFilter";
 
-import { getSongs } from "../services/songService";
+import { getSongs, getMostPlayedSongs } from "../services/songService";
 import { getGenres } from "../services/genreService";
+import {
+    getFavorites,
+    addFavorite,
+    removeFavorite
+} from "../services/favoriteService";
 
 import "./Home.css";
 
@@ -27,6 +32,11 @@ function Home() {
     const [songsError, setSongsError] = useState("");
     const [songsRetry, setSongsRetry] = useState(0);
 
+    const [popularSongs, setPopularSongs] = useState([]);
+    const [loadingPopular, setLoadingPopular] = useState(true);
+    const [popularError, setPopularError] = useState("");
+    const [popularRetry, setPopularRetry] = useState(0);
+
     const [genres, setGenres] = useState([]);
     const [loadingGenres, setLoadingGenres] = useState(true);
     const [genresError, setGenresError] = useState("");
@@ -35,6 +45,11 @@ function Home() {
     const [searchText, setSearchText] = useState("");
     const [selectedGenre, setSelectedGenre] = useState("");
     const [filterMessage, setFilterMessage] = useState("");
+
+    const [favoriteIds, setFavoriteIds] = useState([]);
+    const [favoritesLoading, setFavoritesLoading] = useState([]);
+    const [favoritesAuthenticated, setFavoritesAuthenticated] = useState(false);
+    const [favoriteError, setFavoriteError] = useState("");
 
     const closeMessage = () => {
         setMessage("");
@@ -116,6 +131,41 @@ function Home() {
         };
     }, [searchText, selectedGenre, songsRetry]);
 
+    useEffect(() => {
+        let active = true;
+
+        const loadPopularSongs = async () => {
+            try {
+                setLoadingPopular(true);
+                setPopularError("");
+
+                const data = await getMostPlayedSongs();
+
+                if (active) {
+                    setPopularSongs(data);
+                }
+            } catch (error) {
+                if (active) {
+                    setPopularError(
+                        error.message ||
+                        "No se pudieron cargar las canciones más escuchadas."
+                    );
+                    setPopularSongs([]);
+                }
+            } finally {
+                if (active) {
+                    setLoadingPopular(false);
+                }
+            }
+        };
+
+        loadPopularSongs();
+
+        return () => {
+            active = false;
+        };
+    }, [popularRetry]);
+
     const activeGenre = genres.find(
         (genre) => String(genre.idGenero) === selectedGenre
     );
@@ -154,6 +204,83 @@ function Home() {
         setSearchText("");
         setSelectedGenre("");
         setFilterMessage("Todos los filtros se han eliminado.");
+    };
+
+    useEffect(() => {
+        let active = true;
+        const loadFavorites = async () => {
+            try {
+                const favorites = await getFavorites();
+                if (active) {
+                    setFavoriteIds(
+                        favorites.map((song) => song.idCancion)
+                    );
+                    setFavoritesAuthenticated(true);
+                    setFavoriteError("");
+                }
+            } catch (error) {
+                if (!active) return;
+                setFavoriteIds([]);
+                setFavoritesAuthenticated(false);
+                const isAuthenticationError =
+                    error.message.includes("Debes iniciar sesión") ||
+                    error.message.includes(
+                        "No tienes permisos para realizar esta operación."
+                    );
+                if (isAuthenticationError) {
+                    setFavoriteError("");
+                } else {
+                    setFavoriteError(
+                        error.message ||
+                        "No se pudieron cargar los favoritos."
+                    );
+                }
+            }
+        };
+        loadFavorites();
+        return () => {
+            active = false;
+        };
+    }, []);
+
+
+    const handleToggleFavorite = async (songId) => {
+        if (!favoritesAuthenticated) {
+            navigate("/login");
+            return;
+        }
+        if (favoritesLoading.includes(songId)) {
+            return;
+        }
+        const isFavorite = favoriteIds.includes(songId);
+        setFavoriteError("");
+        setFavoritesLoading((previous) => [
+            ...previous,
+            songId
+        ]);
+        try {
+            if (isFavorite) {
+                await removeFavorite(songId);
+                setFavoriteIds((previous) =>
+                    previous.filter((id) => id !== songId)
+                );
+            } else {
+                await addFavorite(songId);
+                setFavoriteIds((previous) => [
+                    ...previous,
+                    songId
+                ]);
+            }
+        } catch (error) {
+            setFavoriteError(
+                error.message ||
+                "No se pudo actualizar la canción favorita."
+            );
+        } finally {
+            setFavoritesLoading((previous) =>
+                previous.filter((id) => id !== songId)
+            );
+        }
     };
 
     return (
@@ -269,6 +396,12 @@ function Home() {
                 {filterMessage}
             </div>
 
+            {favoriteError && (
+                <p className="search-filter-error" role="alert">
+                    {favoriteError}
+                </p>
+            )}
+
             <section
                 className="home-section"
                 aria-labelledby="recommended-title"
@@ -333,6 +466,12 @@ function Home() {
                                         image={song.imagen}
                                         audio={song.audio}
                                         songs={songs}
+                                        showFavorite={true}
+                                        isFavorite={favoriteIds.includes(song.idCancion)}
+                                        favoriteLoading={favoritesLoading.includes(
+                                            song.idCancion
+                                        )}
+                                        onToggleFavorite={handleToggleFavorite}
                                     />
                                 ))}
                             </div>
@@ -348,7 +487,67 @@ function Home() {
                 <h2 id="popular-title">
                     Lo más escuchado
                 </h2>
+
+                {loadingPopular && (
+                    <p className="search-loading" role="status">
+                        Cargando canciones más escuchadas...
+                    </p>
+                )}
+
+                {popularError && (
+                    <div
+                        className="search-error-container"
+                        role="alert"
+                    >
+                        <p className="search-filter-error">
+                            {popularError}
+                        </p>
+
+                        <button
+                            type="button"
+                            className="search-retry-button"
+                            onClick={() =>
+                                setPopularRetry((previous) => previous + 1)
+                            }
+                            disabled={loadingPopular}
+                        >
+                            Reintentar
+                        </button>
+                    </div>
+                )}
+
+                {!loadingPopular && !popularError && (
+                    popularSongs.length === 0 ? (
+                        <p className="search-empty">
+                            Todavía no hay canciones con reproducciones registradas.
+                        </p>
+                    ) : (
+                        <div className="songs-grid">
+                            {popularSongs.map((song) => (
+                                <SongCard
+                                    key={song.idCancion}
+                                    id={song.idCancion}
+                                    title={song.titulo}
+                                    genre={song.genero}
+                                    image={song.imagen}
+                                    audio={song.audio}
+                                    songs={popularSongs}
+                                    reproductions={song.reproducciones}
+                                    showFavorite={true}
+                                    isFavorite={favoriteIds.includes(
+                                        song.idCancion
+                                    )}
+                                    favoriteLoading={favoritesLoading.includes(
+                                        song.idCancion
+                                    )}
+                                    onToggleFavorite={handleToggleFavorite}
+                                />
+                            ))}
+                        </div>
+                    )
+                )}
             </section>
+
         </main>
     );
 }

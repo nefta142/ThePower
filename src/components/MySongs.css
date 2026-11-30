@@ -115,8 +115,6 @@
     outline-offset: 0.125rem;
 }
 
-
-
 .my-songs-item {
     min-width: 0;
 }
@@ -214,7 +212,6 @@
     color: var(--color-error-text);
 }
 
-
 .my-songs-success {
     display: flex;
     align-items: center;
@@ -259,8 +256,6 @@
     height: 1.125rem;
 }
 
-
-
 .my-songs button:focus-visible {
     outline: 0.125rem solid var(--color-accent);
     outline-offset: 0.125rem;
@@ -272,6 +267,48 @@
     margin-top: 1.5rem;
 }
 
+.my-songs-collaborators {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    flex: 1;
+
+    min-height: 2.5rem;
+    padding: 0.5rem;
+
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+
+    border: 0.0625rem solid var(--color-primary);
+    border-radius: 0.625rem;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.my-songs-collaborators svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.my-songs-collaborators-container {
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+}
+
+.my-songs-actions {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 25rem) {
+    .my-songs-collaborators {
+        width: 100%;
+    }
+}
 
 @media (max-width: 25rem) {
     .my-songs-actions {

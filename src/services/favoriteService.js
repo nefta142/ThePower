@@ -100,5 +100,6 @@ export async function removeFavorite(songId) {
     if (!response.ok) {
         await handleError(response);
     }
+
     return true;
 }
