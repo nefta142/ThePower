@@ -31,6 +31,7 @@ function SongCard({
     songs = [],
     showPlayer = true,
     showFavorite = false,
+    reproductions = null,
     isFavorite = false,
     favoriteLoading = false,
     onToggleFavorite
@@ -126,6 +127,15 @@ function SongCard({
                 <div className="song-card-text">
                     <h3>{title}</h3>
                     <p>{genre}</p>
+
+                    {reproductions !== null && (
+                        <p className="song-card-reproductions">
+                            {reproductions.toLocaleString("es-ES")}{" "}
+                            {reproductions === 1
+                                ? "reproducción"
+                                : "reproducciones"}
+                        </p>
+                    )}
                 </div>
 
                 {showFavorite && (
