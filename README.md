@@ -1,4 +1,4 @@
-# ThePower&#x20;
+# ThePower;
 
 ThePower es una aplicación web musical desarrollada con **React y Vite** que permite descubrir, escuchar, publicar y gestionar canciones.
 
@@ -273,3 +273,6 @@ Las funciones de favoritos, perfil y publicación de canciones requieren iniciar
 El desarrollo del proyecto se organiza mediante Git y GitHub.
 
 El seguimiento de tareas y entregas se realiza mediante GitHub Projects.
+
+## Información necesaria del backend
+Toda la infamación sobre el backend la podemos encontrar en el siguiente repositorio https://github.com/nefta142/ThePower-ORM-API 
